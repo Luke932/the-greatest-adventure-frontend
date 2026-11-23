@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Navbar } from '../../../../shared/components/navbar/navbar';
 import {
@@ -35,6 +35,7 @@ interface QuizRound {
 export class GiocoPage implements OnInit {
 
   private quizService = inject(QuizService);
+  private cdr = inject(ChangeDetectorRef);
 
   stage: 'intro' | 'playing' | 'result' = 'intro';
 
@@ -180,15 +181,24 @@ export class GiocoPage implements OnInit {
     this.isLoadingLeaderboard = true;
     this.leaderboardError = '';
 
+    this.cdr.markForCheck();
+
     this.quizService.getLeaderboard().subscribe({
       next: (results) => {
         this.leaderboard = results;
         this.isLoadingLeaderboard = false;
+
+        this.cdr.detectChanges();
       },
-      error: () => {
+      error: (error) => {
+        console.error('Errore caricamento classifica:', error);
+
         this.leaderboardError =
           'Non è stato possibile caricare la classifica.';
+
         this.isLoadingLeaderboard = false;
+
+        this.cdr.detectChanges();
       }
     });
   }
@@ -276,6 +286,8 @@ export class GiocoPage implements OnInit {
     this.isSavingResult = true;
     this.resultError = '';
     this.resultSaved = false;
+
+    this.cdr.detectChanges();
 
     this.quizService.saveResult({
       playerName: this.playerName.trim(),

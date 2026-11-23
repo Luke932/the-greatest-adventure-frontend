@@ -90,7 +90,7 @@ export const SERIES_QUESTIONS: QuizQuestion[] = [
     'Ted è un architetto, anche se la sua vita sentimentale è decisamente più complicata dei suoi progetti.'
   ),
   q(
-    'Come si chiama il bar frequentato dal gruppo?',
+    'Come si chiama il bar frequentato dal gruppo di Ted?',
     ['Central Perk', 'MacLaren’s Pub', 'The Drunken Clam', 'Monk’s Café'],
     1,
     'MacLaren’s Pub! Il loro punto di ritrovo preferito.'
@@ -539,7 +539,7 @@ export const SERIES_QUESTIONS: QuizQuestion[] = [
   // ==========================================
 
   q(
-    'A quale casata appartengono i protagonisti principali della serie?',
+    'A quale casata appartengono i protagonisti principali della serie HOUSE OF THE DRAGON?',
     ['Stark', 'Lannister', 'Targaryen', 'Velaryon'],
     2,
     'I Targaryen! Una famiglia legata ai draghi e a una storia decisamente turbolenta.'

@@ -350,7 +350,7 @@ export const SERIES_QUESTIONS: QuizQuestion[] = [
     'Eleven! Una ragazza con poteri straordinari e un passato misterioso.'
   ),
   q(
-    'In quale città è ambientata la serie?',
+    'In quale città è ambientata la serie Stranger Things?',
     ['Derry', 'Hawkins', 'Riverdale', 'Sunnydale'],
     1,
     'Hawkins, Indiana! Una cittadina che nasconde segreti decisamente inquietanti.'
@@ -1177,10 +1177,10 @@ export const PERSONAL_QUESTIONS: QuizQuestion[] = [
     'Il mitico Polpetto!'
   ),
   q(
-    'Chi dei due ha la patente?',
+    'Chi dei due ha sempre ragione?',
     ['Solo Erika', 'Solo Luca', 'Entrambi', 'Nessuno dei due'],
     1,
-    'Erika non ha la patente: al volante c’è Luca!'
+    'Luca non ha voce in capitolo su questo.'
   ),
   q(
     'Chi usa più spesso Google Maps?',

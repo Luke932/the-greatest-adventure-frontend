@@ -61,9 +61,52 @@
             <span>1 LEGENDARY COUPLE</span>
           </div>
 
+          <!-- DATI GIOCATORE -->
+          <div class="player-form">
+
+            <h2>JOIN THE SHOW</h2>
+
+            <p>
+              Scegliete il vostro nome e una parola chiave
+              da ricordare per le prossime partite.
+            </p>
+
+            <label for="playerName">NOME GIOCATORE</label>
+
+            <input
+              id="playerName"
+              type="text"
+              [(value)]="playerName"
+              (input)="playerName = $any($event.target).value"
+              maxlength="50"
+              placeholder="Es. Luca e Martina"
+              autocomplete="off"
+            />
+
+            <label for="playerKeyword">PAROLA CHIAVE</label>
+
+            <input
+              id="playerKeyword"
+              type="password"
+              [value]="keyword"
+              (input)="keyword = $any($event.target).value"
+              minlength="4"
+              maxlength="100"
+              placeholder="Almeno 4 caratteri"
+              autocomplete="new-password"
+            />
+
+            <p class="player-form-note">
+              Se avete già giocato, inserite lo stesso nome
+              e la stessa parola chiave.
+            </p>
+
+          </div>
+
           <button
             type="button"
             class="game-button start-button"
+            [disabled]="!playerName.trim() || keyword.length < 4"
             (click)="startGame()"
           >
             <span>LET THE SHOW BEGIN</span>
@@ -73,6 +116,51 @@
           <p class="game-small-note">
             Nessun premio in denaro. Solo gloria eterna.
           </p>
+
+          <!-- CLASSIFICA -->
+          <div class="leaderboard-section">
+
+            <span class="game-kicker">THE HALL OF FAME</span>
+
+            <h2>LEADERBOARD</h2>
+
+            @if (isLoadingLeaderboard) {
+              <p>Caricamento classifica...</p>
+            }
+
+            @if (leaderboardError) {
+              <p>{{ leaderboardError }}</p>
+            }
+
+            @if (!isLoadingLeaderboard && leaderboard.length === 0 && !leaderboardError) {
+              <p>La classifica è ancora vuota. Siate i primi a giocare!</p>
+            }
+
+            @if (leaderboard.length > 0) {
+              <div class="leaderboard-list">
+
+                @for (entry of leaderboard; track entry.position) {
+                  <div class="leaderboard-entry">
+
+                    <span class="leaderboard-position">
+                      {{ entry.position }}
+                    </span>
+
+                    <span class="leaderboard-name">
+                      {{ entry.playerName }}
+                    </span>
+
+                    <strong class="leaderboard-score">
+                      {{ entry.score }}/{{ entry.totalQuestions }}
+                    </strong>
+
+                  </div>
+                }
+
+              </div>
+            }
+
+          </div>
 
         </div>
 
@@ -311,6 +399,24 @@
             YOUR FINAL SCORE · {{ scorePercentage }}%
           </p>
 
+          @if (isSavingResult) {
+            <p class="result-save-message">
+              Salvataggio del risultato in corso...
+            </p>
+          }
+
+          @if (resultSaved) {
+            <p class="result-save-message">
+              ✦ Risultato registrato nella classifica!
+            </p>
+          }
+
+          @if (resultError) {
+            <p class="result-error-message">
+              {{ resultError }}
+            </p>
+          }
+
           <div class="game-divider">✦ ✧ ✦</div>
 
           <p class="winner-label">
@@ -334,6 +440,47 @@
             Non vediamo l'ora di festeggiare insieme
             il 18 giugno 2027!
           </p>
+
+          <!-- CLASSIFICA AGGIORNATA -->
+          <div class="leaderboard-section">
+
+            <span class="game-kicker">THE HALL OF FAME</span>
+
+            <h2>LEADERBOARD</h2>
+
+            @if (isLoadingLeaderboard) {
+              <p>Caricamento classifica...</p>
+            }
+
+            @if (leaderboardError) {
+              <p>{{ leaderboardError }}</p>
+            }
+
+            @if (leaderboard.length > 0) {
+              <div class="leaderboard-list">
+
+                @for (entry of leaderboard; track entry.position) {
+                  <div class="leaderboard-entry">
+
+                    <span class="leaderboard-position">
+                      {{ entry.position }}
+                    </span>
+
+                    <span class="leaderboard-name">
+                      {{ entry.playerName }}
+                    </span>
+
+                    <strong class="leaderboard-score">
+                      {{ entry.score }}/{{ entry.totalQuestions }}
+                    </strong>
+
+                  </div>
+                }
+
+              </div>
+            }
+
+          </div>
 
           <button
             type="button"

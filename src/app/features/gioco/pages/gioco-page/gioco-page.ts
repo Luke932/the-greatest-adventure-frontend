@@ -1,7 +1,10 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Navbar } from '../../../../shared/components/navbar/navbar';
+import {
+  QuizService,
+  QuizLeaderboardEntry
+} from '../../../../core/services/quiz.service';
 
 import {
   SERIES_QUESTIONS,
@@ -29,17 +32,29 @@ interface QuizRound {
   templateUrl: './gioco-page.html',
   styleUrl: './gioco-page.css'
 })
-export class GiocoPage {
+export class GiocoPage implements OnInit {
+
+  private quizService = inject(QuizService);
 
   stage: 'intro' | 'playing' | 'result' = 'intro';
+
+  playerName = '';
+  keyword = '';
+
+  leaderboard: QuizLeaderboardEntry[] = [];
+
+  isLoadingLeaderboard = false;
+  isSavingResult = false;
+  resultSaved = false;
+
+  leaderboardError = '';
+  resultError = '';
 
   roundIndex = 0;
   questionIndex = 0;
   score = 0;
   selectedAnswer: number | null = null;
 
-  // Le tre categorie del quiz.
-  // Le domande vengono caricate dagli archivi esterni.
   readonly rounds: QuizRound[] = [
     {
       title: 'Guess the Show',
@@ -58,8 +73,11 @@ export class GiocoPage {
     }
   ];
 
-  // Copia di gioco: viene mescolata senza modificare gli archivi originali.
   gameRounds: QuizRound[] = [];
+
+  ngOnInit(): void {
+    this.loadLeaderboard();
+  }
 
   get currentRound(): QuizRound {
     return this.gameRounds[this.roundIndex];
@@ -91,7 +109,6 @@ export class GiocoPage {
     return this.completedQuestions + 1;
   }
 
-  // Atto 1 = apertura, atti 2-4 = round, atto 5 = finale.
   get actNumber(): number {
     return this.stage === 'result' ? 5 : this.roundIndex + 2;
   }
@@ -158,9 +175,40 @@ export class GiocoPage {
     return Math.round((this.score / this.totalQuestions) * 100);
   }
 
-  // Avvia una nuova partita con domande casuali.
+  // Carica la classifica condivisa
+  loadLeaderboard(): void {
+    this.isLoadingLeaderboard = true;
+    this.leaderboardError = '';
+
+    this.quizService.getLeaderboard().subscribe({
+      next: (results) => {
+        this.leaderboard = results;
+        this.isLoadingLeaderboard = false;
+      },
+      error: () => {
+        this.leaderboardError =
+          'Non è stato possibile caricare la classifica.';
+        this.isLoadingLeaderboard = false;
+      }
+    });
+  }
+
+  // Avvia il quiz
   startGame(): void {
+
+    if (!this.playerName.trim()) {
+      return;
+    }
+
+    if (this.keyword.length < 4) {
+      return;
+    }
+
+    this.resultError = '';
+    this.resultSaved = false;
+
     this.gameRounds = this.rounds.map((round, index) => {
+
       let questions: QuizQuestion[];
 
       if (index === 0) {
@@ -184,8 +232,9 @@ export class GiocoPage {
     this.selectedAnswer = null;
   }
 
-  // Registra la risposta selezionata.
+  // Seleziona una risposta
   selectAnswer(index: number): void {
+
     if (this.selectedAnswer !== null) {
       return;
     }
@@ -197,18 +246,16 @@ export class GiocoPage {
     }
   }
 
-  // Passa alla domanda successiva o alla categoria successiva.
+  // Passa alla domanda successiva
   nextQuestion(): void {
+
     if (this.selectedAnswer === null) {
       return;
     }
 
     this.selectedAnswer = null;
 
-    if (
-      this.questionIndex <
-      this.currentRound.questions.length - 1
-    ) {
+    if (this.questionIndex < this.currentRound.questions.length - 1) {
       this.questionIndex++;
       return;
     }
@@ -220,17 +267,54 @@ export class GiocoPage {
     }
 
     this.stage = 'result';
+    this.submitResult();
   }
 
-  // Ricomincia una partita con nuove domande casuali.
+  // Salva il risultato sul backend
+  submitResult(): void {
+
+    this.isSavingResult = true;
+    this.resultError = '';
+    this.resultSaved = false;
+
+    this.quizService.saveResult({
+      playerName: this.playerName.trim(),
+      keyword: this.keyword,
+      score: this.score
+    }).subscribe({
+
+      next: () => {
+        this.isSavingResult = false;
+        this.resultSaved = true;
+        this.loadLeaderboard();
+      },
+
+      error: (error) => {
+        this.isSavingResult = false;
+
+        if (error.status === 401) {
+          this.resultError =
+            'Nome o parola chiave non corretti. Controllate i dati inseriti.';
+        } else {
+          this.resultError =
+            'Non è stato possibile salvare il risultato. Riprova tra poco.';
+        }
+      }
+    });
+  }
+
+  // Ricomincia una partita mantenendo le credenziali
   restartGame(): void {
     this.startGame();
   }
 
-  // Mescolamento casuale Fisher-Yates.
+  // Mescola casualmente le domande
   private shuffle<T>(items: T[]): T[] {
+
     for (let i = items.length - 1; i > 0; i--) {
+
       const j = Math.floor(Math.random() * (i + 1));
+
       [items[i], items[j]] = [items[j], items[i]];
     }
 
